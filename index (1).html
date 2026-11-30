@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한담 NFC 키링 사용 설명서</title>
+<meta name="description" content="한담 NFC 키링을 처음 쓰는 분을 위한 안내. 갤럭시와 아이폰 별로 웹사이트 연결, 디지털 명함, 스마트폰 자동화를 따라 할 수 있습니다.">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#ECE3D0">
+<meta property="og:title" content="한담 NFC 키링 사용 설명서">
+<meta property="og:description" content="폰을 고르고, 하고 싶은 일을 고르면 그 다음 순서를 알려 드립니다.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23A63A2B'/%3E%3Ctext x='32' y='47' font-size='40' font-weight='900' text-anchor='middle' fill='%23ECE3D0' font-family='serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 스타일 시트
+   색   : 한지 #ECE3D0 / 먹 #1E1A16 / 주홍 #A63A2B (+ 먹의 옅은 톤 #5F564B)
+   글꼴 : Noto Serif KR 900·600 (제목·숫자) / Noto Sans KR 400·700 (본문)
+   크기 : 14 캡션 · 16 보조 · 18 본문 · 20 도입 · 30 선택지·숫자 · 34(넓은 화면 52) 제목
+   규칙 : 왼쪽 정렬 한 줄, 좌우 여백 24px, 본문 폭 최대 640px */
+:root{
+  color-scheme:only light;
+  --hanji:#ECE3D0; --ink:#1E1A16; --red:#A63A2B; --muted:#5F564B;
+  --line:rgba(30,26,22,.18);
+  --serif:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;
+  --sans:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --pad:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--hanji);-webkit-text-size-adjust:100%}
+body{font:400 18px/1.7 var(--sans);color:var(--ink);min-height:100vh;min-height:100dvh;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+#paper{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
+.wrap{max-width:640px;margin:0 auto;padding:0 var(--pad)}
+b{font-weight:700}
+
+/* 머리: 이름, 진행 붓 자국, 한 줄 정의 */
+header{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.wm{font:900 17px var(--serif);letter-spacing:.02em;white-space:nowrap}
+.wm span{color:var(--red)}
+.count{font:600 15px var(--serif);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+#bar{display:block;width:100%;height:20px;margin-top:12px;overflow:visible}
+#track{fill:none;stroke:var(--ink);stroke-opacity:.2;stroke-width:1}
+#stroke{fill:var(--ink);stroke:var(--ink);stroke-width:.8;stroke-linejoin:round;filter:url(#brushS)}
+.def{font-size:14px;line-height:1.65;color:var(--muted);margin-top:12px}
+
+main{padding-top:40px;padding-bottom:48px}
+#view{transition:opacity .2s ease}
+#view.out{opacity:0}
+
+/* 글자 등장: 제목은 붓으로 쓸듯 가로로 드러나고, 나머지는 위로 떠오름 */
+.r{opacity:0;transform:translateY(14px)}
+.live .r{opacity:1;transform:none;
+  transition:opacity .6s ease var(--d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.wipe{clip-path:inset(-10% 100% -10% -2%)}
+.live .wipe{clip-path:inset(-10% -3% -10% -2%);transition:clip-path 1s cubic-bezier(.65,0,.2,1)}
+
+.ctx{font:700 14px var(--sans);letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
+h1{font:900 34px/1.28 var(--serif);letter-spacing:-.02em;margin-bottom:20px;outline:none}
+.lead{font-size:20px;line-height:1.65;color:var(--muted);margin-bottom:8px}
+.lab{font:700 14px/1.5 var(--sans);letter-spacing:.06em;color:var(--muted);margin:40px 0 8px}
+.lab small{display:block;font-size:14px;font-weight:400;letter-spacing:0;margin-top:2px}
+
+/* 선택지: 카드가 아니라 선으로 나눈 글자 줄 */
+.choices{list-style:none;margin-top:28px;border-bottom:1px solid var(--ink)}
+.choices li{border-top:1px solid var(--ink)}
+.choice{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center;width:100%;
+  padding:24px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cn{grid-column:1;font:900 28px/1.35 var(--serif);letter-spacing:-.02em;transition:color .2s}
+.cs{grid-column:1;font-size:16px;line-height:1.6;color:var(--muted);margin-top:2px}
+.hint{color:var(--red);font-weight:700;margin-left:.7em;white-space:nowrap}
+.ar{grid-column:2;grid-row:1/3;font:400 28px var(--serif);transition:transform .3s,color .2s}
+.choice:active{background:rgba(30,26,22,.06)}
+@media (hover:hover){
+  .choice:hover .cn,.choice:hover .ar{color:var(--red)}
+  .choice:hover .ar{transform:translateX(6px)}
+}
+
+/* 따라 하기 순서 */
+.steps{list-style:none}
+.steps li{display:grid;grid-template-columns:44px 1fr;padding:20px 0;border-top:1px solid var(--line)}
+.num{font:900 30px/1.2 var(--serif)}
+.steps h3{font:700 18px/1.5 var(--sans);margin-bottom:2px}
+.kv>div{padding:16px 0;border-top:1px solid var(--line)}
+.kv dt{font:700 14px/1.6 var(--sans);letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+
+.note{font-size:16px;line-height:1.7;color:var(--muted);margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.note b{color:var(--ink);margin-right:.6em}
+.note.warn{color:var(--ink)}
+.note.warn b{color:var(--red)}
+
+/* 아래 버튼 */
+.nav{display:flex;gap:12px;margin-top:44px}
+.btn{height:56px;padding:0 22px;border:0;font:700 18px var(--sans);cursor:pointer;white-space:nowrap}
+.primary{flex:1;background:var(--ink);color:var(--hanji)}
+.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.primary:active{background:var(--red)}
+@media (hover:hover){.primary:hover{background:var(--red)}.ghost:hover{background:rgba(30,26,22,.07)}}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+h1:focus,h1:focus-visible{outline:none}
+
+footer{padding:28px 0 calc(36px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);
+  font:600 15px/1.6 var(--serif);color:var(--muted)}
+
+@media (min-width:700px){
+  :root{--pad:0px}
+  .wrap{padding:0}
+  h1{font-size:52px}
+  .cn{font-size:34px}
+  .lead{font-size:22px}
+  main{padding-top:64px}
+}
+@media (prefers-reduced-motion:reduce){
+  .r,.live .r,.wipe,.live .wipe,#view{transition-duration:.01s!important;transition-delay:0s!important}
+  .r{transform:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="brushS" x="-2%" y="-150%" width="104%" height="400%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="6" result="n1"/>
+      <feDisplacementMap in="SourceGraphic" in2="n1" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="11" result="n2"/>
+      <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 3.35" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<canvas id="paper" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="wm">한담 <span>HANDAM</span></div>
+      <div class="count" id="count" aria-live="polite">1 / 4 · 기기</div>
+    </div>
+    <svg id="bar" viewBox="0 0 320 20" aria-hidden="true"><path id="track" d=""/><path id="stroke" d=""/></svg>
+    <p class="def">NFC는 스마트폰을 가까이 대는 것만으로 웹사이트 연결부터 자동화까지 실행하는 근거리 무선 통신 기술입니다.</p>
+  </header>
+
+  <main id="view"><noscript>이 안내는 JavaScript가 켜져 있어야 보입니다.</noscript></main>
+
+  <footer>한담 HANDAM · 오늘을 담고, 나를 알아가다.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const view=$('#view'),countEl=$('#count'),bar=$('#bar'),stroke=$('#stroke'),track=$('#track');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LABEL=['','기기','준비','활용','따라하기'];
+
+/* ---------- 상태 ---------- */
+const st={n:1,dev:null,pur:null};
+const DEV={
+  galaxy:{name:'갤럭시',spot:'폰 뒷면',store:'플레이스토어'},
+  iphone:{name:'아이폰',spot:'폰 뒷면 윗부분',store:'앱스토어'}
+};
+const PUR={web:'웹사이트 연결',card:'디지털 명함',auto:'스마트폰 자동화'};
+const ua=navigator.userAgent||'';
+const guess=/iPhone|iPad|iPod/.test(ua)?'iphone':(/Android/.test(ua)?'galaxy':null);
+
+/* ---------- 조각 ---------- */
+const steps=a=>'<ol class="steps">'+a.map((s,i)=>
+  '<li class="r"><span class="num">'+(i+1)+'</span><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></li>').join('')+'</ol>';
+const kv=a=>'<dl class="kv">'+a.map(s=>'<div class="r"><dt>'+s[0]+'</dt><dd>'+s[1]+'</dd></div>').join('')+'</dl>';
+const lab=(t,small)=>'<h2 class="lab r">'+t+(small?'<small>'+small+'</small>':'')+'</h2>';
+const note=(l,t,warn)=>'<p class="note r'+(warn?' warn':'')+'"><b>'+l+'</b>'+t+'</p>';
+const nav=(back,label,act)=>'<div class="nav r">'+(back?'<button class="btn ghost" data-nav="back">이전</button>':'')+
+  (label?'<button class="btn primary" data-nav="'+act+'">'+label+'</button>':'')+'</div>';
+const head=(ctx,title,lead)=>'<p class="ctx r">'+ctx+'</p><h1 class="wipe" tabindex="-1">'+title+'</h1>'+(lead?'<p class="lead r">'+lead+'</p>':'');
+const ctxOf=()=>DEV[st.dev].name;
+
+/* ---------- 화면 ---------- */
+const SCREENS={
+ 1(){
+  const h=d=>guess===d?'<span class="hint">지금 보고 계신 폰</span>':'';
+  return '<h1 class="wipe" tabindex="-1">쓰시는 폰부터<br>알려 주세요.</h1>'+
+   '<p class="lead r">폰마다 키링을 대는 위치와 설정이 달라서, 이 선택에 따라 안내가 갈립니다.</p>'+
+   '<ul class="choices">'+
+   '<li class="r"><button class="choice" data-dev="galaxy"><span class="cn">갤럭시</span><span class="cs">안드로이드 폰이면 이쪽'+h('galaxy')+'</span><span class="ar" aria-hidden="true">→</span></button></li>'+
+   '<li class="r"><button class="choice" data-dev="iphone"><span class="cn">아이폰</span><span class="cs">iOS, iPhone이면 이쪽'+h('iphone')+'</span><span class="ar" aria-hidden="true">→</span></button></li>'+
+   '</ul>';
+ },
+ 2(){
+  const g=st.dev==='galaxy',d=DEV[st.dev];
+  const check=g?kv([
+    ['설정','<b>설정</b> → <b>연결</b> → <b>NFC 및 비접촉 결제</b>에서 ‘NFC 태그 읽기/쓰기’를 켭니다.'],
+    ['대는 곳','키링은 폰 뒷면에 댑니다. 위치는 기종마다 달라서, 뒷면 가운데에서 시작해 카메라 쪽으로 천천히 옮겨 보세요.']
+  ]):kv([
+    ['설정','iPhone XS·XR 이후 모델은 켤 설정이 없습니다. 화면만 켜져 있으면 읽습니다. 비행기 모드는 꺼 두세요.'],
+    ['대는 곳','키링은 폰 뒷면 윗부분에 댑니다.']
+  ]);
+  const foot=g?note('참고','화면을 켜고 잠금을 푼 상태에서 대세요. 케이스가 두껍거나 금속이 있으면 잘 안 읽힙니다.')
+              :note('참고','XS·XR보다 오래된 모델은 키링을 자동으로 읽지 못하고, 단축어 자동화도 쓸 수 없습니다.');
+  return head(d.name,g?'먼저 NFC를<br>켜 둡니다.':'아이폰은<br>설정 없이 됩니다.')+
+   lab('확인 두 가지')+check+
+   lab('NFC Tools로 쓰는 법','자동화만 만들 거라면 건너뛰세요')+
+   steps([
+    ['앱 설치',d.store+'에서 ‘NFC Tools’를 검색해 설치합니다. 이름이 비슷한 앱이 많으니 개발사가 <b>wakdev</b>인지 확인하세요.'],
+    ['레코드 추가','앱에서 <b>쓰기</b> → <b>레코드 추가</b>를 누릅니다.'],
+    ['키링에 저장','넣을 내용을 정한 뒤 <b>쓰기</b>를 누르고, 키링을 '+d.spot+'에 댑니다. 완료 표시가 뜰 때까지 떼지 마세요.']
+   ])+foot+nav(true,'다음: 활용법 고르기','next');
+ },
+ 3(){
+  const row=(k,t,s)=>'<li class="r"><button class="choice" data-pur="'+k+'"><span class="cn">'+t+'</span><span class="cs">'+s+'</span><span class="ar" aria-hidden="true">→</span></button></li>';
+  return head(ctxOf(),'키링으로<br>무엇을 할까요?','하나만 고르면 됩니다. 나중에 다른 걸 해 보려면 처음으로 돌아오세요.')+
+   '<ul class="choices">'+
+    row('web','원하는 웹사이트 연결하기','키링을 대면 정해 둔 페이지가 바로 열립니다.')+
+    row('card','디지털 명함 만들기','키링을 대면 내 프로필 링크가 열립니다.')+
+    row('auto','스마트폰 자동화 만들기','키링을 대면 설정 여러 개가 한 번에 바뀝니다. 앱 설치가 필요 없습니다.')+
+   '</ul>'+nav(true,'','');
+ },
+ 4(){
+  const d=DEV[st.dev],g=st.dev==='galaxy',ctx=d.name+' · '+PUR[st.pur];
+  const write=['키링에 저장','<b>쓰기</b>를 누르고 키링을 '+d.spot+'에 댑니다. 완료 표시가 뜰 때까지 가만히 두세요.'];
+  const rec=['레코드 추가','NFC Tools에서 <b>쓰기</b> → <b>레코드 추가</b> → <b>URL/URI</b>를 고르고, 복사한 주소를 붙여 넣습니다.'];
+  const fail=note('안 읽힐 때','케이스를 벗기고, 키링을 대는 위치를 천천히 옮겨 보세요. 금속 위에서는 잘 읽히지 않습니다.');
+  const end=nav(true,'처음으로 돌아가기','home');
+  if(st.pur==='web')return head(ctx,'주소 하나면<br>충분합니다.')+
+    steps([
+     ['주소 복사','연결할 페이지의 주소를 복사합니다. <b>https://</b>로 시작하는지 확인하세요.'],
+     rec,write,
+     ['확인',g?'홈 화면으로 나가서 키링을 다시 대 봅니다. 정해 둔 페이지가 열리면 성공입니다.'
+               :'홈 화면으로 나가서 키링을 다시 대 봅니다. 화면 위쪽에 알림이 뜨면 눌러서 엽니다.']
+    ])+note('팁','칩 용량이 작아서 긴 주소는 들어가지 않을 수 있습니다. 짧은 주소로 줄여서 쓰세요.')+fail+end;
+  if(st.pur==='card')return head(ctx,'명함도<br>링크 하나입니다.')+
+    steps([
+     ['프로필 링크 준비','리틀리, 인포크링크 같은 프로필 링크 서비스에서 내 페이지를 만들고 주소를 복사합니다.'],
+     rec,write,
+     ['확인하고 잠그기','다른 사람 폰으로 대 보고 내 프로필이 열리는지 확인합니다. 이상이 없으면 NFC Tools의 <b>기타</b> → <b>태그 잠금</b>으로 잠글 수 있습니다.']
+    ])+note('주의','태그 잠금은 되돌릴 수 없습니다. 잠그고 나면 키링에 다른 내용을 쓸 수 없으니, 바꿀 일이 있다면 잠그지 마세요.',true)+fail+end;
+  /* 자동화 */
+  const lead='책상이나 침대 옆, 차량 거치대에 붙여 둔 키링에 폰을 대면 정해 둔 동작이 자동으로 실행됩니다. '+
+    (g?'별도 앱 없이 갤럭시 기본 기능만 씁니다.':'아이폰 기본 앱인 ‘단축어’를 씁니다.');
+  if(g)return head(ctx,'태그 한 번에<br>설정이 바뀝니다.',lead)+lab('만드는 순서')+
+    steps([
+     ['루틴 만들기','<b>설정</b> → <b>모드 및 루틴</b> → 아래쪽 <b>루틴</b> 탭 → 오른쪽 위 <b>+</b>를 누릅니다.'],
+     ['언제 실행할까요?','<b>NFC 태그됨</b>을 고르고, 키링(또는 NFC 스티커)을 폰 뒷면에 대어 등록합니다. 이름을 붙여 둘 수 있습니다.'],
+     ['무엇을 할까요?','실행할 동작을 추가하고 <b>저장</b>을 누릅니다.']
+    ])+lab('동작 예시')+kv([
+     ['차량용','블루투스 켜기 + 티맵 또는 카카오내비 실행 + 미디어 음량 80% 설정'],
+     ['취침용','방해 금지 모드 켜기 + 화면 밝기 최소화 + 내일 알람 켜기']
+    ])+note('참고','화면이 꺼져 있거나 잠겨 있으면 실행되지 않으니 잠금을 푼 뒤 대세요. 버전에 따라 조건 이름이 ‘NFC에 태그할 때’로 보일 수 있습니다.')+end;
+  return head(ctx,'태그 한 번에<br>설정이 바뀝니다.',lead)+lab('만드는 순서')+
+    steps([
+     ['자동화 만들기','<b>단축어</b> 앱을 열고 아래쪽 <b>자동화</b> 탭 → 오른쪽 위 <b>+</b>를 누릅니다.'],
+     ['키링 등록','목록에서 <b>NFC</b>를 고르고 <b>스캔</b>을 누른 뒤, 키링을 아이폰 윗부분에 대고 이름을 입력합니다.'],
+     ['실행 방식','<b>즉시 실행</b>을 고르고 <b>다음</b>을 누릅니다. 이렇게 두면 키링을 댈 때 확인 없이 바로 실행됩니다.'],
+     ['동작 추가','<b>새로운 빈 자동화</b>를 눌러 원하는 동작을 추가하면 끝납니다. 예: 와이파이 끄기, 특정 앱 열기, 집중 모드 켜기.']
+    ])+note('참고','iPhone XS·XR 이후 모델에서만 되고, 화면이 켜진 상태에서 대야 실행됩니다.')+end;
+ }
+};
+
+/* ---------- 한지 질감: 두께 얼룩 + 닥나무 섬유 + 미세 노이즈 ---------- */
+function paper(){
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  const w=innerWidth,h=Math.max(innerHeight,(screen&&screen.height)||0,600);
+  const c=$('#paper');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+  c.style.width=w+'px';c.style.height=h+'px';
+  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  let seed=20241129;const rnd=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+  const s=Math.max(.6,Math.min(1.15,w/1280)),area=w*h;
+  g.fillStyle='#ECE3D0';g.fillRect(0,0,w,h);
+  for(let i=0,n=Math.round(area/13800);i<n;i++){
+    const x=rnd()*w,y=rnd()*h,r=(140+rnd()*380)*s,lite=rnd()<.5;
+    const col=lite?'255,251,240':'170,146,104',a=lite?.12:.042;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba('+col+','+a+')');gr.addColorStop(1,'rgba('+col+',0)');
+    g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);
+  }
+  g.lineCap='round';
+  for(let i=0,n=Math.round(area/1200);i<n;i++){
+    const x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI*2,L=(34+rnd()*170)*s,b=(rnd()-.5)*70*s,lite=rnd()<.62;
+    g.strokeStyle=lite?'rgba(255,252,240,'+(.12+rnd()*.22)+')':'rgba(150,122,84,'+(.03+rnd()*.07)+')';
+    g.lineWidth=(.45+rnd()*.9)*Math.max(.8,s);
+    g.beginPath();g.moveTo(x,y);
+    g.quadraticCurveTo(x+Math.cos(a)*L/2+Math.cos(a+1.57)*b,y+Math.sin(a)*L/2+Math.sin(a+1.57)*b,x+Math.cos(a)*L,y+Math.sin(a)*L);
+    g.stroke();
+  }
+  const img=g.getImageData(0,0,c.width,c.height),d=img.data;
+  for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*11;d[i]+=n;d[i+1]+=n;d[i+2]+=n*.9;}
+  g.putImageData(img,0,0);
+}
+
+/* ---------- 붓 한 획: 진행 표시 ---------- */
+const K=96;
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const prof=(base,a,b,ti,to)=>t=>base*(a+(1-a)*sm(t/ti))*(b+(1-b)*sm((1-t)/to));
+function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;
+  const f=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);
+  return [f(0),f(1)];}
+function dense(c){const n=c.length,P=i=>c[Math.max(0,Math.min(n-1,i))],out=[];
+  for(let i=0;i<n-1;i++)for(let j=0;j<40;j++)out.push(cr(P(i-1),P(i),P(i+1),P(i+2),j/40));
+  out.push(c[n-1]);return out;}
+function ribbon(ctrl,pf,frac){
+  const D=dense(ctrl),cum=[0];
+  for(let i=1;i<D.length;i++)cum.push(cum[i-1]+Math.hypot(D[i][0]-D[i-1][0],D[i][1]-D[i-1][1]));
+  const L=cum[cum.length-1];
+  const at=s=>{const d=s*L;let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<d)lo=m;else hi=m;}
+    const seg=(cum[hi]-cum[lo])||1,u=(d-cum[lo])/seg;return [D[lo][0]+(D[hi][0]-D[lo][0])*u,D[lo][1]+(D[hi][1]-D[lo][1])*u];};
+  const pts=[];
+  for(let i=0;i<K;i++){const s=i/(K-1);
+    if(s<=frac){const p=at(s);let w=pf(frac>0?s/frac:0);w*=1+.06*Math.sin(s*37)+.04*Math.sin(s*91+2);pts.push([p[0],p[1],w]);}
+    else{const p=at(frac);pts.push([p[0],p[1],0]);}}
+  return pts;}
+const f1=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+function side(A,first){let d=(first?'M':'L')+f1(A[0]);for(let i=1;i<A.length-1;i++){const m=[(A[i][0]+A[i+1][0])/2,(A[i][1]+A[i+1][1])/2];d+='Q'+f1(A[i])+' '+f1(m);}return d+'L'+f1(A[A.length-1]);}
+function ribbonPath(P){const L=[],R=[];
+  for(let i=0;i<K;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(K-1,i+1)];
+    let tx=b[0]-a[0],ty=b[1]-a[1];const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
+    const h=P[i][2]/2,nx=-ty,ny=tx;
+    L.push([P[i][0]+nx*h,P[i][1]+ny*h]);R.push([P[i][0]-nx*h,P[i][1]-ny*h]);}
+  R.reverse();return side(L,true)+side(R,false)+'Z';}
+
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let fcur=0,raf=0;
+function drawBar(f){
+  const W=bar.clientWidth||320;
+  const ctrl=[[0,10],[W*.3,11.5],[W*.62,8],[W,10]];
+  bar.setAttribute('viewBox','0 0 '+W+' 20');
+  track.setAttribute('d','M'+dense(ctrl).map(f1).join('L'));
+  stroke.setAttribute('d',ribbonPath(ribbon(ctrl,prof(8,.75,.1,.02,.18),f)));
+}
+function moveBar(to){
+  cancelAnimationFrame(raf);
+  const from=fcur,t0=performance.now(),dur=RM?1:800;
+  (function step(now){
+    const u=Math.min(1,(now-t0)/dur);fcur=from+(to-from)*ease(u);drawBar(fcur);
+    if(u<1)raf=requestAnimationFrame(step);
+  })(t0);
+}
+
+/* ---------- 글꼴 준비 (한글 조각이 늦게 도착해 줄이 바뀌는 것을 막음) ---------- */
+async function preload(txt){
+  const t=[...new Set(String(txt).replace(/\s+/g,''))].join('');
+  try{await Promise.race([Promise.all([
+    document.fonts.load('900 34px "Noto Serif KR"',t),
+    document.fonts.load('600 15px "Noto Serif KR"',t),
+    document.fonts.load('400 18px "Noto Sans KR"',t),
+    document.fonts.load('700 18px "Noto Sans KR"',t)]),sleep(1500)]);}catch(_){}
+}
+
+/* ---------- 이동 ---------- */
+let token=0,hist=false;
+async function go(n,o){
+  o=o||{};
+  const my=++token;
+  n=Math.max(1,Math.min(4,n));
+  if(n>=2&&!st.dev)n=1;
+  if(n===4&&!st.pur)n=3;
+  if(!o.first){view.classList.add('out');await sleep(RM?0:200);if(my!==token)return;}
+  view.classList.remove('live');
+  view.innerHTML=SCREENS[n]();
+  st.n=n;
+  await preload(view.textContent);
+  if(my!==token)return;
+  view.classList.remove('out');
+  window.scrollTo(0,0);
+  let i=0;
+  view.querySelectorAll('.r').forEach(el=>{el.style.setProperty('--d',Math.min(240+i*70,950)+'ms');i++;});
+  void view.offsetWidth;
+  view.classList.add('live');
+  countEl.textContent=n+' / 4 · '+LABEL[n];
+  moveBar(n/4);
+  if(o.push!==false&&hist){try{history.pushState({n:n,dev:st.dev,pur:st.pur},'');}catch(_){}}
+  if(!o.first){const h=view.querySelector('h1');if(h)try{h.focus({preventScroll:true});}catch(_){}}
+}
+
+view.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dev){st.dev=b.dataset.dev;go(2);}
+  else if(b.dataset.pur){st.pur=b.dataset.pur;go(4);}
+  else if(b.dataset.nav==='back')go(st.n-1);
+  else if(b.dataset.nav==='next')go(st.n+1);
+  else if(b.dataset.nav==='home'){st.dev=null;st.pur=null;go(1);}
+});
+window.addEventListener('popstate',e=>{
+  const s=e.state;if(!s||!s.n)return;
+  st.dev=s.dev||null;st.pur=s.pur||null;go(s.n,{push:false});
+});
+
+/* ---------- 크기 변화 ---------- */
+let pw=innerWidth,rt=null;
+function relayout(){
+  clearTimeout(rt);
+  rt=setTimeout(()=>{if(Math.abs(innerWidth-pw)>20){pw=innerWidth;paper();}drawBar(fcur);},200);
+}
+window.addEventListener('resize',relayout);
+document.fonts.addEventListener('loadingdone',relayout);
+
+/* ---------- 시작 ---------- */
+async function boot(){
+  paper();drawBar(0);
+  try{history.replaceState({n:1,dev:null,pur:null},'');hist=true;}catch(_){hist=false;}
+  await preload(document.body.textContent+'갤럭시아이폰안드로이드');
+  drawBar(0);
+  await go(1,{first:true,push:false});
+  window.__nfc={go:go,st:st};
+}
+boot();
+})();
+</script>
+</body>
+</html>
